@@ -64,6 +64,8 @@ func ExcludeFromSlice[T comparable](slice, excludeValues []T) []T {
 // ChunkSlice splits a slice into chunks of the specified size.
 // The last chunk may be smaller than chunkSize if the slice length is not divisible by chunkSize.
 // If chunkSize <= 0, nil is returned.
+// Chunks share the backing array of slice, but their capacity is limited to their
+// length, so appending to a chunk never overwrites the next one.
 func ChunkSlice[T any](slice []T, chunkSize int) [][]T {
 	if chunkSize <= 0 {
 		return nil
@@ -71,7 +73,7 @@ func ChunkSlice[T any](slice []T, chunkSize int) [][]T {
 	chunks := make([][]T, 0, (len(slice)+chunkSize-1)/chunkSize)
 	for i := 0; i < len(slice); i += chunkSize {
 		end := min(i+chunkSize, len(slice))
-		chunks = append(chunks, slice[i:end])
+		chunks = append(chunks, slice[i:end:end])
 	}
 	return chunks
 }
