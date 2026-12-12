@@ -223,3 +223,14 @@ func TestConcatKeepLast(t *testing.T) {
 	require.Equal(t, []int{1, 2, 3, 4}, slices.ConcatKeepLast([][]int{{1, 2}, {3, 4}}, 8))
 	require.Equal(t, []int{2, 3, 4, 5, 6}, slices.ConcatKeepLast([][]int{{1}, {2, 3}, {4, 5, 6}}, 5))
 }
+
+func TestChunkSliceChunksDoNotAlias(t *testing.T) {
+	// Given a slice split into chunks.
+	chunks := slices.ChunkSlice([]int{1, 2, 3, 4, 5, 6}, 2)
+
+	// When a chunk is appended to.
+	chunks[0] = append(chunks[0], 99)
+
+	// Then the next chunk is not overwritten.
+	require.Equal(t, []int{3, 4}, chunks[1])
+}
